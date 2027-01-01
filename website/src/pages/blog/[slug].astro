@@ -1,42 +1,58 @@
 ---
-import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
+import PostArt from '../../components/PostArt.astro';
 import PostList from '../../components/PostList.astro';
-import { getPosts, readingTime, longDate, isoDate } from '../../data/posts.js';
 
-export async function getStaticPaths() {
-  const posts = await getPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post, related: posts.filter((p) => p.id !== post.id).slice(0, 2) } }));
-}
-const { post, related } = Astro.props;
-const { title, description, date, updated, tag, cover, coverAlt, seoTitle, seoDescription, noindex, schema } = post.data;
-const { Content, headings } = await render(post);
-const path = `/blog/${post.id}.html`;
-const url = new URL(path, Astro.site).href;
-const author = { '@type': 'Organization', name: 'RIDEX', url: 'https://goridex.in/' };
-const jsonLd = [{ '@type': 'Article', headline: title, description, datePublished: isoDate(date), ...(updated && { dateModified: isoDate(updated) }), mainEntityOfPage: url, image: new URL(cover || '/og-image.png', Astro.site).href, author, publisher: author }];
+// One Go template for every post; backend/internal/cms serves it at /blog/<slug>.
+export const getStaticPaths = () => [{ params: { slug: '_post' } }];
+// Photo covers are drawn at build time; the server picks one per post (.Art, 1 to 12).
+const variants = Array.from({ length: 12 }, (_, i) => i + 1);
 ---
-<Base title={seoTitle || `${title} | RIDEX`} description={seoDescription || description} noindex={noindex} schema={schema} image={cover} imageAlt={coverAlt} path={path} type="article" jsonLd={jsonLd} crumbs={[['Blog', '/blog.html'], [title, path]]}>
+<Base type="article">
   <div class="progress" aria-hidden="true"></div>
   <article>
-    <PageHead kicker={`${tag} · ${readingTime(post)}`} title={title} lead={description} seed={post.art + 8}>
-      <p class="byline"><a href="/blog.html">Journal</a> · <time datetime={isoDate(date)}>{longDate(date)}</time>{updated && <> · Updated <time datetime={isoDate(updated)}>{longDate(updated)}</time></>}</p>
+    <PageHead title="{{.Post.Title}}" lead="{{.Post.Description}}">
+      <p class="meta" slot="above"><a href="/blog">Journal</a> · {'{{.Post.Tag}}'} · {'{{.Post.ReadingTime}}'}</p>
+      <p class="byline">
+        <time datetime="{{.Post.Date}}">{'{{.Post.DateLong}}'}</time>
+        <Fragment set:html="{{if .Post.Updated}}" />
+        · Updated <time datetime="{{.Post.Updated}}">{'{{.Post.UpdatedLong}}'}</time>
+        <Fragment set:html="{{end}}" />
+      </p>
+      <Fragment slot="art">
+        <Fragment set:html="{{if .Post.Cover}}" />
+        <img class="art" src="{{.Post.Cover}}" alt="{{.Post.CoverAlt}}">
+        <Fragment set:html="{{else}}" />
+        {variants.map((n) => (
+          <Fragment>
+            <Fragment set:html={`{{if eq .Post.Art ${n}}}`} />
+            <PostArt order={n} lead />
+            <Fragment set:html="{{end}}" />
+          </Fragment>
+        ))}
+        <Fragment set:html="{{end}}" />
+      </Fragment>
     </PageHead>
-    <div class="shell article band-tight">
+    <div class="shell article">
       <nav class="toc" aria-labelledby="toc-title">
-        <p id="toc-title" class="kicker">On this page</p>
-        <ol>{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        <p id="toc-title" class="meta">On this page</p>
+        <ol>
+          <Fragment set:html="{{range .TOC}}" />
+          <li><a href="#{{.ID}}">{'{{.Text}}'}</a></li>
+          <Fragment set:html="{{end}}" />
+        </ol>
       </nav>
       <div class="prose">
-        {cover && <img src={cover} alt={coverAlt ?? ''}>}
-        <Content />
-        <p class="actions"><a class="button" href="/features/group-rides.html">See group rides in RIDEX</a></p>
+        <Fragment set:html="{{.Body}}" />
+        <p class="actions"><a class="button" href="/features/group-rides">See group rides in RIDEX</a></p>
       </div>
     </div>
   </article>
-  <section class="shell band" aria-labelledby="related-title">
-    <h2 id="related-title" class="sub">Read next</h2>
-    <PostList posts={related} lead={false} />
+  <Fragment set:html="{{if .Related}}" />
+  <section class="shell band ruled" aria-labelledby="related-title">
+    <h2 id="related-title">Read next</h2>
+    <PostList from=".Related" />
   </section>
+  <Fragment set:html="{{end}}" />
 </Base>
