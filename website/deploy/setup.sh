@@ -130,6 +130,8 @@ expect_200() { # host path
     [ "$code" = 200 ] || die "$1$2 answered $code on $CMS; the live website is unchanged"
 }
 paths() { grep -o '<loc>https://goridex\.in/[^<]*</loc>' "$1" | sed 's|<loc>https://goridex\.in||; s|</loc>||'; }
+# An old address, as the redirects in snippet() leave it (the old sitemap lists .html).
+clean() { sed -E 's#^/+(signin|signup|account)\.html$#/#;t;s#^/+index\.html$#/#;t;s#/+index\.html$##;t;s#\.html$##;t;s#([^/])/+$#\1#'; }
 
 curl -fsS --max-time 20 -H 'Host: goridex.in' "$CMS/sitemap.xml" >"$tmp/sitemap.xml" ||
     die "no sitemap from $CMS; the live website is unchanged"
@@ -138,7 +140,7 @@ static=
 grep -qF 127.0.0.1:8001 "$SNIPPET" || static=1
 # On the first switch, every page of the static website must exist too (was the content imported?).
 if [ -n "$static" ] && [ -f "$OLD/current/sitemap.xml" ]; then
-    paths "$OLD/current/sitemap.xml" >>"$tmp/paths" || die "cannot read $OLD/current/sitemap.xml"
+    paths "$OLD/current/sitemap.xml" | clean >>"$tmp/paths" || die "cannot read $OLD/current/sitemap.xml"
 fi
 while read -r p; do expect_200 goridex.in "$p"; done < <(sort -u "$tmp/paths")
 expect_200 goridex.in /robots.txt

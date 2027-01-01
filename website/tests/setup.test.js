@@ -25,6 +25,12 @@ test('setup.sh redirects old addresses to clean ones, once and only within the s
     assert.strictEqual(redirect(from), to, from);
     assert.strictEqual(redirect(to), null, `${from} loops`);
   }
+  // The first switch checks the old sitemap's addresses as these redirects leave them.
+  const old = ['/', '/features.html', '/features/live-map.html', '/index.html', '/features/index.html', '/features/', '/blog/a/',
+    '/signin.html', '/blog'];
+  const clean = read('deploy/setup.sh').match(/^clean\(\) \{.*\}$/m)[0];
+  const out = spawnSync('bash', ['-c', `${clean}\nclean`], { input: `${old.join('\n')}\n`, encoding: 'utf8' });
+  assert.deepStrictEqual(out.stdout.trim().split('\n'), old.map((uri) => redirect(uri) ?? uri), out.stderr);
   for (const uri of ['/', '/features', '/?q=a.html', '/blog?x=/', '/sitemap.xml', '/api/v1/leads']) assert.strictEqual(redirect(uri), null, uri);
 });
 
