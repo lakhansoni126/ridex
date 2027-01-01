@@ -45,9 +45,10 @@ merge and push to `main` first. It also rewrites the port lines of
    cd /opt/ridex && sudo docker compose exec api /app/cms admin
    ```
 
-4. Upload from your PC (Git Bash, repository root). For `content`, use a fresh
-   clone of the content repository if the old editor has published to it,
-   otherwise `website/src/content`:
+4. Upload from your PC (Git Bash, repository root). `content` is the import
+   seed, `website/src/content`. If the old editor published anything that is not
+   in this repository, import a fresh clone of its content repository instead,
+   this once; everything else lives here:
 
    ```sh
    (cd website && npm ci && npm run build)
@@ -56,7 +57,7 @@ merge and push to `main` first. It also rewrites the port lines of
    scp -r website/dist/. $H:goridex-site/assets/
    scp -r website/dist/cms/. $H:goridex-site/templates/
    scp website/deploy/setup.sh scripts/backup.sh $H:goridex-site/
-   scp -r website/src/content/. $H:goridex-site/content/    # or ../ridex-content/.
+   scp -r website/src/content/. $H:goridex-site/content/
    ```
 
    `setup.sh` leaves `assets/cms` out of the web root.
@@ -82,16 +83,18 @@ merge and push to `main` first. It also rewrites the port lines of
    ```
 
    It changes nginx only after port 8001 answers 200 for every sitemap address.
-   Then disable the publish workflow of the content repository: nginx no longer
-   serves what it publishes.
+   Then disable the old editor's publish workflow: nginx no longer serves what
+   it publishes.
 
 ### Later releases, rollback, backups
 
 - New website build: repeat the upload (without `content`), then run `setup.sh`.
   If the API changed, deploy it first.
 - `sudo bash /home/ubuntu/goridex-site/setup.sh rollback` returns to the static
-  website and the old editor. Edits made in the CMS stay in the database but are
-  not shown. Running `setup.sh` again switches back.
+  website and the old editor, using the files already on the server. Edits made
+  in the CMS stay in the database but are not shown. Running `setup.sh` again
+  switches back. The old editor's sources and `deploy/receive.sh` are no longer
+  in this repository; they are in the git history.
 - A systemd timer (`goridex-backup.timer`) writes `pg_dump -Fc` and
   `storage/cms` archives to `/var/backups/goridex` (root only) every night and
   keeps 14 of each.

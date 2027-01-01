@@ -64,7 +64,6 @@ website/dist/
 website/.astro/
 website/.build-test-*/
 # Editor build output
-website/admin/dist/
 # Pages rendered by `cms render`, and the templates folder of docker compose
 website/rendered/
 /site/

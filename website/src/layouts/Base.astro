@@ -1,8 +1,9 @@
 ---
 import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-500.css';
+import '@fontsource/jost/latin-400.css';
 import '@fontsource/jost/latin-500.css';
-import '@fontsource/jost/latin-500-italic.css';
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import { features } from '../data/features.js';
@@ -89,7 +90,8 @@ const links = [['/features', 'Features'], ['/blog', 'Journal']];
   <div class="shell">
     <div class="foot-grid">
       <div class="foot-intro">
-        <p class="foot-line">Group rides for car and motorcycle people, <em>starting in India.</em></p>
+        <a class="brand" href="/" aria-label="RIDEX home"><Logo width={150} /></a>
+        <p class="foot-line">Group rides for people who ride motorcycles and drive cars, starting in India.</p>
         <p>RIDEX is a community app, not a taxi or ride-hailing service. In an emergency in India, dial <strong>112</strong>.</p>
       </div>
       <nav aria-labelledby="f-explore">
@@ -115,7 +117,6 @@ const links = [['/features', 'Features'], ['/blog', 'Journal']];
         <a href="/terms">Terms</a>
       </nav>
     </div>
-    <div class="foot-mark"><Logo width={1200} /></div>
     <p class="foot-base"><span>Ride together. Obey the road. Never race on public roads.</span><a href="#main">Back to top</a></p>
   </div>
 </footer>

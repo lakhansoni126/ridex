@@ -1,5 +1,0 @@
-{
-  "rules": [
-    { "userAgent": "*", "allow": [], "disallow": [] }
-  ]
-}

@@ -1,0 +1,35 @@
+---
+// The four stages of a ride, told by scrolling: each card passes over one pinned stretch of the hero's
+// road, where the host sets off, the others join, names appear and the group comes to rest.
+// src/scripts/story.js turns the plain list below into that.
+import AppCard from './AppCard.astro';
+import Vehicle from './Vehicle.astro';
+import { ROAD, rideAt } from '../data/ride.mjs';
+const { steps } = Astro.props;
+const { riders } = rideAt(0);
+---
+<div class="drive">
+  <div class="drive-stage" aria-hidden="true">
+    <div class="drive-cam">
+      <div class="ride-road"></div>
+      <svg class="ride-traffic" viewBox={`0 0 ${ROAD.width} ${ROAD.view}`} focusable="false">
+        {riders.map((r) => <g data-join={r.id}><g data-vehicle={r.id}><Vehicle look={r.id} /></g><g class="drive-tag" data-tag={r.id} opacity="0"><rect x="-70" y="-26" width="140" height="52" rx="26" /><text y="11">{r.name}</text></g></g>)}
+      </svg>
+      <div class="ride-over"></div>
+    </div>
+  </div>
+  <ol class="steps">
+    {steps.map(([kind, title, text]) => (
+      <li>
+        <div class="step-card">
+          <div class="step-copy"><h3>{title}</h3><p>{text}</p></div>
+          <AppCard kind={kind} />
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+<script>
+  import { start } from '../scripts/story.js';
+  document.querySelectorAll('.drive').forEach((el) => start(el));
+</script>

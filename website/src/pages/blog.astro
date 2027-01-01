@@ -2,8 +2,10 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import PostList from '../components/PostList.astro';
+import Cta from '../components/Cta.astro';
 ---
 <Base>
-  <PageHead kicker="The RIDEX journal" title="Notes from" em="the road." lead="Practical guides for riding and driving together." seed={8} />
+  <PageHead title="Journal" lead="Practical guides for riding and driving together in India." />
   <section class="band shell" aria-label="Articles"><PostList heading="h2" /></section>
+  <Cta />
 </Base>
